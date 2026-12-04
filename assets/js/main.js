@@ -477,7 +477,7 @@
     const panel = el.matches('[role="tabpanel"]') ? el : el.closest('[role="tabpanel"]');
     const tab = tabs[panels.indexOf(panel)];
     if (tab && tab.getAttribute("aria-selected") !== "true") selectTab(tab, { animate: false });
-    const isItem = el.classList.contains("cat-item");
+    const isItem = el.classList.contains("cat-card");
     (isItem ? el : catalogue).scrollIntoView({ behavior: smooth ? "smooth" : "auto", block: isItem ? "center" : "start" });
     if (isItem) {
       el.classList.remove("is-target");
