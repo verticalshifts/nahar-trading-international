@@ -408,29 +408,186 @@
     }
   });
 
-  /* ---------------- "Enquire about this" → form ---------------- */
+  /* ---------------- catalogue tabs ---------------- */
   const form = $("[data-form]");
-  $$("[data-enquire]").forEach((btn) => {
-    btn.addEventListener("click", (e) => {
-      if (!form) return;
-      e.preventDefault();
-      const value = btn.dataset.enquire;
-      const box = $$('input[name="product"]', form).find((i) => i.value === value);
-      if (box) box.checked = true;
-      const contact = document.getElementById("contact");
-      contact.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
-      history.replaceState(null, "", "#contact");
-      if (box) {
-        const chip = box.closest(".chip");
-        setTimeout(() => {
-          box.focus({ preventScroll: true });
-          chip.classList.remove("is-flash");
-          void chip.offsetWidth; // restart the one-shot flash
-          chip.classList.add("is-flash");
-        }, reduce ? 0 : 650);
-      }
+  const catalogue = $("[data-catalogue]");
+  const tabList = catalogue ? $('[role="tablist"]', catalogue) : null;
+  const tabs = tabList ? $$('[role="tab"]', tabList) : [];
+  const panels = tabs.map((t) => document.getElementById(t.getAttribute("aria-controls")));
+  const tabsActive = $("[data-tabs-active]");
+  const ease = "cubic-bezier(0.23, 1, 0.32, 1)";
+
+  // the active-colour copy of the tab row is clipped to the selected tab
+  function placeTabIndicator() {
+    const tab = tabs.find((t) => t.getAttribute("aria-selected") === "true");
+    if (!tabsActive || !tab) return;
+    const r = tabList.clientWidth - tab.offsetLeft - tab.offsetWidth;
+    const b = tabList.clientHeight - tab.offsetTop - tab.offsetHeight;
+    tabsActive.style.clipPath = `inset(${tab.offsetTop}px ${r}px ${b}px ${tab.offsetLeft}px round 999px)`;
+  }
+
+  function selectTab(tab, { focus = false, animate = true } = {}) {
+    const i = tabs.indexOf(tab);
+    if (i < 0) return;
+    tabs.forEach((t, j) => {
+      const on = j === i;
+      t.setAttribute("aria-selected", String(on));
+      t.tabIndex = on ? 0 : -1;
+      panels[j].hidden = !on;
     });
+    placeTabIndicator();
+    // on narrow screens the tab row scrolls sideways: bring the chosen tab into view
+    const row = tab.closest(".tabs-scroll");
+    if (row && row.scrollWidth > row.clientWidth) {
+      const tr = tab.getBoundingClientRect(), rr = row.getBoundingClientRect();
+      row.scrollTo({ left: row.scrollLeft + tr.left - rr.left - (rr.width - tr.width) / 2, behavior: reduce ? "auto" : "smooth" });
+    }
+    if (animate && panels[i].animate) {
+      panels[i].animate(
+        reduce ? [{ opacity: 0 }, { opacity: 1 }] : [{ opacity: 0, transform: "translateY(8px)" }, { opacity: 1, transform: "none" }],
+        { duration: reduce ? 200 : 260, easing: ease }
+      );
+    }
+    if (focus) tab.focus();
+  }
+
+  if (tabs.length) {
+    selectTab(tabs[0], { animate: false });
+    requestAnimationFrame(() => tabsActive && tabsActive.classList.add("is-ready"));
+    tabs.forEach((t) => t.addEventListener("click", () => {
+      if (t.getAttribute("aria-selected") !== "true") selectTab(t);
+    }));
+    tabList.addEventListener("keydown", (e) => {
+      const i = tabs.indexOf(document.activeElement);
+      if (i < 0) return;
+      const n = tabs.length;
+      const next = { ArrowRight: (i + 1) % n, ArrowLeft: (i - 1 + n) % n, Home: 0, End: n - 1 }[e.key];
+      if (next === undefined) return;
+      e.preventDefault();
+      selectTab(tabs[next], { focus: true });
+    });
+    window.addEventListener("resize", placeTabIndicator);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(placeTabIndicator);
+  }
+
+  // links to a product (#p-…) or a category (#cat-…): open its tab, then scroll there
+  function revealTarget(id, smooth = !reduce) {
+    const el = document.getElementById(id);
+    if (!el || !catalogue || !catalogue.contains(el)) return false;
+    const panel = el.matches('[role="tabpanel"]') ? el : el.closest('[role="tabpanel"]');
+    const tab = tabs[panels.indexOf(panel)];
+    if (tab && tab.getAttribute("aria-selected") !== "true") selectTab(tab, { animate: false });
+    const isItem = el.classList.contains("cat-item");
+    (isItem ? el : catalogue).scrollIntoView({ behavior: smooth ? "smooth" : "auto", block: isItem ? "center" : "start" });
+    if (isItem) {
+      el.classList.remove("is-target");
+      void el.offsetWidth; // restart the one-shot highlight
+      el.classList.add("is-target");
+    }
+    history.replaceState(null, "", `#${id}`);
+    return true;
+  }
+  document.addEventListener("click", (e) => {
+    const a = e.target.closest('a[href^="#p-"], a[href^="#cat-"]');
+    if (a && revealTarget(a.getAttribute("href").slice(1))) e.preventDefault();
   });
+  if (/^#(p|cat)-/.test(location.hash)) {
+    window.addEventListener("load", () => revealTarget(location.hash.slice(1), false), { once: true });
+  }
+
+  /* ---------------- enquiry list (kept in this browser) ---------------- */
+  const STORE = "nahar-enquiry";
+  let enquiry = [];
+  try {
+    enquiry = JSON.parse(localStorage.getItem(STORE) || "[]").filter((v) => typeof v === "string");
+  } catch { enquiry = []; }
+  const addButtons = $$("[data-add]");
+  enquiry = enquiry.filter((name) => addButtons.some((b) => b.dataset.add === name)); // drop retired items
+  const tokensEl = $("[data-tokens]");
+  const tokensEmpty = $("[data-tokens-empty]");
+  const pill = $("[data-enquiry-pill]");
+  const countEl = $("[data-enquiry-count]");
+  const announcer = $("[data-announce]");
+  let contactVisible = false;
+
+  const saveEnquiry = () => { try { localStorage.setItem(STORE, JSON.stringify(enquiry)); } catch { /* private mode */ } };
+  const updatePill = () => pill && pill.classList.toggle("is-visible", enquiry.length > 0 && !contactVisible);
+
+  function setPressed(btn, on, animate) {
+    if (btn.getAttribute("aria-pressed") === String(on)) return;
+    btn.setAttribute("aria-pressed", String(on));
+    const label = $(".add-label", btn);
+    if (!label) return;
+    const text = on ? label.dataset.on : label.dataset.off;
+    if (!animate || reduce) { label.textContent = text; return; }
+    label.classList.add("is-swapping");
+    setTimeout(() => { label.textContent = text; label.classList.remove("is-swapping"); }, 120);
+  }
+
+  function renderEnquiry(changed = null, added = false) {
+    addButtons.forEach((b) => setPressed(b, enquiry.includes(b.dataset.add), b.dataset.add === changed));
+    if (tokensEl) {
+      tokensEl.textContent = "";
+      enquiry.forEach((name) => {
+        const li = document.createElement("li");
+        li.className = `token${added && name === changed ? " is-new" : ""}`;
+        const text = document.createElement("span");
+        text.textContent = name;
+        const x = document.createElement("button");
+        x.type = "button";
+        x.className = "token-x";
+        x.dataset.remove = name;
+        x.setAttribute("aria-label", `Remove ${name}`);
+        x.innerHTML = '<svg class="icon"><use href="#i-x"/></svg>';
+        li.append(text, x);
+        tokensEl.appendChild(li);
+      });
+    }
+    if (tokensEmpty) tokensEmpty.hidden = enquiry.length > 0;
+    if (countEl) {
+      countEl.textContent = String(enquiry.length);
+      if (changed && !reduce) {
+        countEl.classList.remove("is-bump");
+        void countEl.offsetWidth;
+        countEl.classList.add("is-bump");
+      }
+    }
+    updatePill();
+  }
+
+  function toggleEnquiry(name) {
+    const i = enquiry.indexOf(name);
+    const added = i < 0;
+    if (added) enquiry.push(name); else enquiry.splice(i, 1);
+    saveEnquiry();
+    renderEnquiry(name, added);
+    if (announcer) {
+      const n = enquiry.length;
+      announcer.textContent = `${added ? "Added" : "Removed"} ${name}. ${n} item${n === 1 ? "" : "s"} in your enquiry.`;
+    }
+  }
+
+  addButtons.forEach((b) => b.addEventListener("click", () => toggleEnquiry(b.dataset.add)));
+  if (tokensEl) {
+    tokensEl.addEventListener("click", (e) => {
+      const x = e.target.closest("[data-remove]");
+      if (!x) return;
+      const index = Array.from(tokensEl.children).indexOf(x.closest("li"));
+      toggleEnquiry(x.dataset.remove);
+      // keep keyboard focus inside the list after the token goes
+      const nextX = tokensEl.children[Math.min(index, tokensEl.children.length - 1)];
+      if (nextX) $(".token-x", nextX).focus();
+      else if (tokensEmpty) $("a", tokensEmpty).focus();
+    });
+  }
+  const contactSection = document.getElementById("contact");
+  if (contactSection && "IntersectionObserver" in window) {
+    new IntersectionObserver(([entry]) => {
+      contactVisible = entry.isIntersecting;
+      updatePill();
+    }, { rootMargin: "0px 0px -35% 0px" }).observe(contactSection);
+  }
+  renderEnquiry();
 
   /* ---------------- enquiry form → email ---------------- */
   if (form) {
@@ -476,14 +633,17 @@
       if (!emailOK(get("email"))) { setError(email, "Please enter a valid email so we can reply."); firstBad = firstBad || email; } else setError(email, "");
       if (firstBad) { firstBad.focus(); return; }
 
-      const products = data.getAll("product").map(String);
-      const subject = `Quotation request: ${products.length ? products.join(", ") : "jute products"}${get("company") ? ` (${get("company")})` : ""}`;
+      const products = enquiry.slice();
+      const what = products.length === 0 ? "jute products"
+        : products.length <= 2 ? products.join(", ")
+        : `${products.length} jute products`;
+      const subject = `Quotation request: ${what}${get("company") ? ` (${get("company")})` : ""}`;
       const lines = [
         `Name: ${get("name")}`,
         get("company") && `Company: ${get("company")}`,
         `Email: ${get("email")}`,
         get("phone") && `Phone / WhatsApp: ${get("phone")}`,
-        `Products: ${products.length ? products.join(", ") : "Not specified"}`,
+        products.length ? `Products:\n${products.map((p) => `- ${p}`).join("\n")}` : "Products: not specified",
         get("quantity") && `Approximate quantity: ${get("quantity")}`,
         get("country") && `Delivery country: ${get("country")}`,
         get("message") && `\nSpecification / message:\n${get("message")}`,
