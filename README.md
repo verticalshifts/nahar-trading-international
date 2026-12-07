@@ -55,6 +55,23 @@ All HTML is generated. Don't edit the `.html` files by hand.
   block at the top of `site.js`.
 - New GFTCL photos: `source/catalogue_images.py`.
 
+## Logo and brand colours
+
+The logo (supplied 2026-12-07) is in `source/brand/logo-original.png`. `source/brand/make_logo.py`
+cuts it out of its background and makes every version the site uses:
+
+| File | Used for |
+| --- | --- |
+| `assets/img/brand/logo-header.webp` | Header: emblem beside the wordmark (a horizontal arrangement of the logo's own parts) |
+| `assets/img/brand/logo-footer.webp` | Footer: the full stacked logo with tagline, on a cream panel |
+| `assets/img/brand/favicon-*.png`, `assets/img/favicon.svg` | Browser tab and home-screen icon (the green "N") |
+| `assets/img/og-image.jpg` | Link preview when the site is shared |
+| `source/brand/logo-*.png` | Full-size transparent masters for print and other uses |
+
+The logo is designed for light backgrounds, so it is only placed on white or cream. Site colours
+come from the logo: deep green `#0D4218` (bands, buttons), brown `#895111` (accent buttons),
+jute tan `#DDB57F` and leaf green `#468B32`.
+
 ## Deploying
 
 Hosted on **GitHub Pages** from the `main` branch (repository root). Every push to `main`

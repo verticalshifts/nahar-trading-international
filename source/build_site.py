@@ -69,9 +69,6 @@ ICONS = """<svg width="0" height="0" style="position:absolute" aria-hidden="true
 <symbol id="i-ship" viewBox="0 0 24 24"><path d="M3 15.5 5 20h14l2-4.5H3Z"/><path d="M6 15.5V9h12v6.5M9 9V5h6v4"/></symbol>
 </defs></svg>"""
 
-LOGO = """<svg class="logo-mark" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="19" fill="#142A38"/><path d="M13 28V12l14 16V12" fill="none" stroke="#F3EEE4" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="31.5" cy="8.5" r="3.5" fill="#A8977B"/></svg>"""
-
-
 def icon(name, cls="icon"):
     return f'<svg class="{cls}" aria-hidden="true"><use href="#i-{name}"/></svg>'
 
@@ -92,8 +89,7 @@ def header(r, active):
     return f"""
 <header class="site-header" data-header>
   <div class="wrap header-row">
-    <a class="logo" href="{r}index.html" aria-label="Nahar Trading International, home">{LOGO}
-      <span class="logo-text"><b>NAHAR</b><small>Trading International</small></span></a>
+    <a class="logo" href="{r}index.html"><img class="logo-img" src="{r}assets/img/brand/logo-header.webp" width="640" height="120" alt="Nahar Trading International — home"></a>
     <nav class="main-nav" id="main-nav" aria-label="Main" data-nav>
       <ul class="nav-list">
         <li><a href="{r}index.html"{cls("home")}>Home</a></li>
@@ -133,8 +129,8 @@ def footer(r):
 <footer class="site-footer">
   <div class="wrap footer-grid">
     <div class="footer-brand">
-      <a class="logo logo-light" href="{r}index.html">{LOGO}<span class="logo-text"><b>NAHAR</b><small>Trading International</small></span></a>
-      <p>Natural jute goods from Dhaka: sacking, hessian, yarn, rope and fibre, made to your specification.</p>
+      <a class="footer-logo" href="{r}index.html"><img src="{r}assets/img/brand/logo-footer.webp" width="520" height="320" alt="Nahar Trading International — Connecting the World with Jute" loading="lazy"></a>
+      <p>Natural jute goods from Naya Paltan, Dhaka: sacking, hessian, yarn, rope and fibre, made to your specification.</p>
     </div>
     <div><h2 class="f-h">Products</h2><ul>{cats}</ul></div>
     <div><h2 class="f-h">Featured products</h2><ul>{feat}</ul></div>
@@ -177,8 +173,11 @@ def page(r, active, title, desc, body, path):
 <meta property="og:url" content="{BASE_URL}{path}">
 <meta property="og:image" content="{BASE_URL}assets/img/og-image.jpg">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#ffffff">
+<meta name="theme-color" content="#0D4218">
 <link rel="icon" href="{r}assets/img/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="{r}assets/img/brand/favicon-32.png" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="{r}assets/img/brand/favicon-180.png">
+<script type="application/ld+json">{{"@context":"https://schema.org","@type":"Organization","name":"Nahar Trading International","slogan":"Connecting the World with Jute","url":"{BASE_URL}","logo":"{BASE_URL}assets/img/brand/logo-footer.webp","address":{{"@type":"PostalAddress","streetAddress":"Naya Paltan","addressLocality":"Dhaka","addressCountry":"BD"}}}}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;1,800&family=Noto+Sans+Bengali:wght@500&display=swap" rel="stylesheet">
@@ -521,6 +520,7 @@ def about_page():
 <section class="section section-top">
   <div class="wrap about-grid">
     <div data-reveal>
+      <p class="tagline">Connecting the World with Jute</p>
       <p class="lead">Nahar Trading International is a jute trading house in Naya Paltan, Dhaka, supplying natural jute goods to buyers in Bangladesh and abroad.</p>
       <p>Jute has been Bangladesh’s golden fibre for generations. We buy it from the country’s mills, check it against your specification, and deliver fibre, yarn, rope, cloth and sacks that do exactly the job you bought them for, order after order.</p>
       <div class="label-row">{labels}</div>
