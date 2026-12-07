@@ -247,11 +247,8 @@ button, input, select, textarea { font: inherit; color: inherit; }
 
 /* find */
 .find-grid { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(28px, 6vw, 80px); align-items: center; }
-.find-img { position: relative; aspect-ratio: 5 / 4; background: var(--grey-soft); border-radius: 4px; }
-.find-img img { position: absolute; filter: drop-shadow(0 18px 14px rgba(0, 0, 0, .18)); }
-.find-img .f1 { left: 10%; top: 8%; height: 84%; width: auto; }
-.find-img .f2 { right: 6%; top: 16%; width: 52%; }
-.find-img .f3 { right: 18%; bottom: 10%; height: 34%; width: auto; }
+.find-img { aspect-ratio: 5 / 4; overflow: hidden; border-radius: 24px; background: var(--grey); box-shadow: 0 24px 50px rgba(0, 0, 0, .18); }
+.find-img img { width: 100%; height: 100%; object-fit: cover; }
 .find-text p { margin-top: 18px; font-size: 17px; }
 .find-text .sec-title { font-size: clamp(2rem, 4vw, 3.4rem); }
 

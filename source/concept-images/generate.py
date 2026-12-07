@@ -29,6 +29,15 @@ JOBS = {
     "about-concept": ("5:4", "A lush field of tall green jute plants in Bangladesh during the monsoon, slender stems "
                       "reaching above head height, a narrow water channel running through the field, dramatic soft "
                       "grey-blue monsoon sky with a break of warm evening light. " + STYLE),
+    # "Everything in one place": same kind as the user's reference (assorted jute goods outdoors on rustic
+    # wood, soft green bokeh) but a different arrangement and set of objects.
+    "find-concept": ("5:4", "Overhead three-quarter view of a long weathered wooden garden bench in soft late-afternoon "
+                     "sunlight, arranged with an abundant collection of natural jute goods: a large woven jute basket "
+                     "holding a green potted plant, a stack of neatly folded hessian cloth tied with twine, a jute "
+                     "shopping tote with round jute handles, several plump balls of jute twine, a thick coil of "
+                     "three-strand jute rope, a hessian sack spilling coffee beans, small drawstring jute pouches and a "
+                     "roll of natural burlap ribbon. Lush green garden softly out of focus behind, warm golden rim light, "
+                     "earthy tan and green palette, inviting and abundant. " + STYLE),
 }
 
 

@@ -13,5 +13,10 @@
   "request_id": "6eb03e7d-288c-4b42-8bab-80f1ddd4816a",
   "status": "done",
   "file": "about-concept.jpg"
+ },
+ "find-concept": {
+  "request_id": "8a80fa7a-054c-4db4-a159-70133f916b52",
+  "status": "done",
+  "file": "find-concept.jpg"
  }
 }

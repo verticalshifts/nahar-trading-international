@@ -388,11 +388,7 @@ def home():
 
 <section class="section">
   <div class="wrap find-grid">
-    <div class="find-img" data-reveal>
-      <img class="f1" src="assets/img/products/jute-rope.webp" alt="" loading="lazy">
-      <img class="f2" src="assets/img/products/jute-yarn-spool.webp" alt="" loading="lazy">
-      <img class="f3" src="assets/img/products/jute-twine-ball.webp" alt="" loading="lazy">
-    </div>
+    <figure class="find-img" data-reveal><img src="assets/img/concept/find-concept.webp" alt="Assorted jute goods on a garden bench: a tote bag, a basket planter, folded hessian, twine balls, rope, a coffee sack, small pouches and burlap ribbon" loading="lazy"></figure>
     <div class="find-text" data-reveal style="--i:1">
       <h2 class="sec-title">Everything in one place</h2>
       <p>Search the catalogue with the search button at the top of any page, or browse by category.</p>
