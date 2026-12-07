@@ -305,7 +305,7 @@ def home():
     body = f"""
 <section class="hero" data-hero>
   <div class="hero-slides" aria-hidden="true">
-    <img class="hero-slide is-on" src="assets/img/hero-collection.jpg" alt="">
+    <img class="hero-slide is-on" src="assets/img/concept/hero-concept.webp" alt="">
     <img class="hero-slide" src="assets/img/catalogue/cotton-pack.webp" alt="">
     <img class="hero-slide" src="assets/img/catalogue/bangla-white.webp" alt="">
   </div>
@@ -339,7 +339,7 @@ def home():
       <p>Jute has been Bangladesh’s golden fibre for generations. We put it to work for buyers who need the right sack, cloth, yarn or fibre, made to their specification and delivered on schedule.</p>
       <a class="btn-outline-light" href="about.html">Read our story {icon("arrow")}</a>
     </div>
-    <figure class="story-img" data-reveal style="--i:1"><img src="assets/img/hero-collection.webp" alt="Nahar’s jute products: dyed hessian, twine ball, yarn spool, hessian ribbon, jute rope and striped sacking cloth" loading="lazy"></figure>
+    <figure class="story-img" data-reveal style="--i:1"><img src="assets/img/concept/story-concept.webp" alt="A hank of golden raw jute fibre with a coil of jute rope and folded hessian on a wooden table" loading="lazy"></figure>
   </div>
 </section>
 
@@ -525,7 +525,7 @@ def about_page():
       <p>Jute has been Bangladesh’s golden fibre for generations. We buy it from the country’s mills, check it against your specification, and deliver fibre, yarn, rope, cloth and sacks that do exactly the job you bought them for, order after order.</p>
       <div class="label-row">{labels}</div>
     </div>
-    <figure class="about-img" data-reveal style="--i:1"><img src="assets/img/hero-collection.webp" alt="Nahar’s jute products" loading="lazy"></figure>
+    <figure class="about-img" data-reveal style="--i:1"><img src="assets/img/concept/about-concept.webp" alt="A field of tall green jute plants under a monsoon sky" loading="lazy"></figure>
   </div>
 </section>
 <section class="band-grey">

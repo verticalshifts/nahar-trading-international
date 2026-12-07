@@ -188,7 +188,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .story-grid { display: grid; grid-template-columns: .55fr 1fr; gap: clamp(32px, 6vw, 80px); align-items: center; }
 .story-text { text-align: center; }
 .story-text p { margin: 22px auto 32px; max-width: 32ch; font-size: 17px; }
-.story-img { border-radius: 28px; overflow: hidden; box-shadow: 0 30px 60px rgba(0, 0, 0, .35); background: #0f8c84; }
+.story-img { border-radius: 28px; overflow: hidden; box-shadow: 0 30px 60px rgba(0, 0, 0, .35); background: #0c1c26; }
 .story-img img { width: 100%; aspect-ratio: 5 / 4; object-fit: cover; }
 
 /* product cards */
@@ -326,7 +326,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .about-grid p + p { font-size: 16.5px; }
 .label-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 28px; }
 .label-row a { padding: 8px 14px; border: 1px solid var(--line); font-size: 12px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--title); transition: border-color 150ms ease; }
-.about-img { border-radius: 24px; overflow: hidden; background: #0f8c84; }
+.about-img { border-radius: 24px; overflow: hidden; background: var(--grey); }
 .about-img img { width: 100%; aspect-ratio: 5 / 4; object-fit: cover; }
 .feat-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; }
 .feat { padding: 28px; background: #fff; box-shadow: 0 3px 14px rgba(0, 0, 0, .08); }
