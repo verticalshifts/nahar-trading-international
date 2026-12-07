@@ -1,30 +1,21 @@
-#!/usr/bin/env python3
-"""Build the product catalogue block in index.html.
+"""Nahar Trading International: product catalogue data.
 
-Edit CATALOGUE below, then run:   python3 source/build_catalogue.py
-The script rewrites everything between <!-- catalogue:start --> and
-<!-- catalogue:end --> in index.html. No dependencies.
+Edit this file, then run   python3 source/build_site.py   to rebuild every page.
 
-Content rules for this catalogue (agreed 2026-12-04):
+Content rules (agreed 2026-12-04):
 - Photos: Nahar's own cut-outs ("cutout": assets/img/products) where Nahar has
   them; otherwise GFTCL's product photos ("photo": assets/img/catalogue), used
-  with GFTCL's permission and credited under the catalogue. Prepare new GFTCL
-  photos with source/catalogue_images.py.
+  with GFTCL's permission and credited. Prepare new GFTCL photos with
+  source/catalogue_images.py.
 - Wording is our own. No GFTCL claims about supply capacity, certificates,
   export markets or MOQ.
-- Numbers appear only for standard trade specifications. Everything else is
+- Numbers appear only for standard trade specifications; everything else is
   "to order" and confirmed in the quotation.
+
+Item keys: id (anchor/page slug "p-…"), name, desc, photo or cutout, alt,
+specs [(label, value)], variants [label], wide (unused by the site template).
 """
-import html
-import re
-from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent.parent
-INDEX = ROOT / "index.html"
-
-# item keys: id (anchor "p-…"), name, desc, photo (GFTCL file in assets/img/catalogue)
-# or cutout (Nahar file in assets/img/products), alt, specs [(label, value)],
-# variants [label] (each its own enquiry line "<name> – <label>"), wide (spans two columns)
 CATALOGUE = [
     {
         "id": "sacking", "tab": "Sacking", "title": "Sacking bags & cloth",
@@ -190,85 +181,3 @@ FOOTNOTE = ("Specifications are standard trade qualities. Final specification, p
             "confirmed in your quotation.")
 CREDIT = ("Product photos of sacking bags, hessian cloth, bags and packs, jute yarn, and raw and processed jute: "
           "courtesy of The Golden Fibre Trade Centre Ltd. (GFTCL), used with permission.")
-
-e = html.escape
-
-
-def add_button(name):
-    return (f'<button class="add-btn" type="button" data-add="{e(name)}" aria-pressed="false" '
-            f'aria-label="Add {e(name)} to your enquiry">'
-            '<span class="chip-ic" aria-hidden="true"><svg class="icon i-plus"><use href="#i-plus"/></svg>'
-            '<svg class="icon i-check"><use href="#i-check"/></svg></span>'
-            '<span class="add-label" data-off="Add" data-on="Added">Add</span></button>')
-
-
-def render_media(item):
-    alt = e(item.get("alt", item["name"]))
-    if item.get("photo"):
-        return (f'<div class="cat-card-media is-photo"><img src="assets/img/catalogue/{item["photo"]}.webp" '
-                f'alt="{alt}" width="800" height="600" loading="lazy" decoding="async"></div>')
-    return (f'<div class="cat-card-media is-cutout"><img src="assets/img/products/{item["cutout"]}" '
-            f'alt="{alt}" loading="lazy" decoding="async"></div>')
-
-
-def render_item(item):
-    cls = "cat-card is-wide" if item.get("wide") else "cat-card"
-    out = [f'<li class="{cls}" id="{item["id"]}">', render_media(item), '<div class="cat-card-body">',
-           f'<h4>{e(item["name"])}</h4><p>{e(item["desc"])}</p>']
-    if item.get("specs"):
-        out.append('<dl class="specs">' + "".join(
-            f'<div><dt>{e(k)}</dt><dd>{e(v)}</dd></div>' for k, v in item["specs"]) + '</dl>')
-    if item.get("variants"):
-        out.append(f'<div class="variants" role="group" aria-label="{e(item["name"])} options">' + "".join(
-            f'<button class="variant" type="button" data-add="{e(item["name"] + " – " + v)}" aria-pressed="false">'
-            f'{e(v)}</button>' for v in item["variants"]) + '</div>')
-    else:
-        out.append(f'<div class="cat-card-foot">{add_button(item["name"])}</div>')
-    out.append('</div></li>')
-    return "".join(out)
-
-
-def render():
-    tabs = "".join(
-        f'<button class="tab" type="button" role="tab" id="tab-{c["id"]}" aria-controls="cat-{c["id"]}" '
-        f'aria-selected="{"true" if i == 0 else "false"}" tabindex="{0 if i == 0 else -1}">{e(c["tab"])}</button>'
-        for i, c in enumerate(CATALOGUE))
-    tabs_clone = "".join(f'<span class="tab">{e(c["tab"])}</span>' for c in CATALOGUE)
-    panels = []
-    for c in CATALOGUE:
-        n = len(c["items"])
-        panels.append(
-            f'<div class="cat-panel" id="cat-{c["id"]}" role="tabpanel" aria-labelledby="tab-{c["id"]}" tabindex="-1">'
-            f'<div class="cat-head"><div><h3>{e(c["title"])}</h3><p>{e(c["intro"])}</p></div>'
-            f'<p class="cat-count">{n} product{"s" if n != 1 else ""}</p></div>'
-            f'<ul class="cat-grid">{"".join(render_item(i) for i in c["items"])}</ul></div>')
-    return (
-        '<!-- catalogue:start (generated by source/build_catalogue.py — edit the data there, not here) -->\n'
-        '        <div class="catalogue" data-catalogue data-reveal>\n'
-        '          <div class="tabs-scroll"><div class="tabs" role="tablist" aria-label="Product categories">'
-        f'{tabs}<div class="tabs-active" aria-hidden="true" data-tabs-active>{tabs_clone}</div></div></div>\n'
-        f'          {"".join(panels)}\n'
-        f'          <p class="cat-footnote">{e(FOOTNOTE)}</p>\n'
-        f'          <p class="cat-credit">{e(CREDIT)}</p>\n'
-        '        </div>\n'
-        '        <!-- catalogue:end -->')
-
-
-def main():
-    for c in CATALOGUE:
-        for i in c["items"]:
-            img = (ROOT / "assets/img/catalogue" / f'{i["photo"]}.webp') if i.get("photo") \
-                else (ROOT / "assets/img/products" / i["cutout"])
-            if not img.exists():
-                raise SystemExit(f'missing image for {i["id"]}: {img}')
-    src = INDEX.read_text(encoding="utf-8")
-    pattern = re.compile(r"<!-- catalogue:start.*?<!-- catalogue:end -->", re.S)
-    if not pattern.search(src):
-        raise SystemExit("catalogue markers not found in index.html")
-    INDEX.write_text(pattern.sub(lambda _: render(), src, count=1), encoding="utf-8")
-    n = sum(len(c["items"]) for c in CATALOGUE)
-    print(f"catalogue written: {len(CATALOGUE)} categories, {n} products, all with a picture")
-
-
-if __name__ == "__main__":
-    main()
